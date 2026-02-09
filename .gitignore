@@ -1,0 +1,34 @@
+# AppImage files (большие бинарники)
+*.AppImage
+
+# Extracted AppImage contents
+squashfs-root/
+
+# Temporary files
+*.log
+*.tmp
+/tmp/
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test directories
+test-*/
+macos_build*/
+
+# Python virtual environments (если будут созданы локально)
+venv/
+env/
+.venv/
+
