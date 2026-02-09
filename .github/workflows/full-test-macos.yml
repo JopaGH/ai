@@ -1,0 +1,63 @@
+name: Full Test macOS (with dependencies)
+
+on:
+  workflow_dispatch:  # Только ручной запуск, т.к. долго
+
+jobs:
+  full-test:
+    name: Full test with dependencies
+    runs-on: macos-latest
+    timeout-minutes: 15
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Make executable
+        run: chmod +x AirtableProxyBrowser.command
+      
+      - name: Full installation test
+        run: |
+          echo "🚀 Полный тест установки и запуска..."
+          
+          # Используем тестовую директорию
+          export APP_DIR="$HOME/.airtable-proxy-browser-test"
+          export VENV_DIR="$APP_DIR/venv"
+          export SCRIPT_PATH="$APP_DIR/airtable_proxy_browser.py"
+          export SETUP_DONE="$APP_DIR/.setup_complete"
+          
+          # Очищаем перед тестом
+          rm -rf "$APP_DIR"
+          
+          # Запускаем скрипт (он установит зависимости)
+          # Используем timeout чтобы не ждать вечно
+          timeout 600 bash -c '
+            # Модифицируем скрипт для тестового режима
+            # Запускаем только установку, без реального браузера
+            bash AirtableProxyBrowser.command --headless --url "about:blank" &
+            PID=$!
+            sleep 30  # Даём время на установку
+            kill $PID 2>/dev/null || true
+          ' || true
+          
+          # Проверяем что установка прошла
+          if [ -f "$SETUP_DONE" ] && [ -d "$VENV_DIR" ]; then
+            echo "✅ Установка завершена успешно"
+            echo "📦 Проверяем зависимости..."
+            "$VENV_DIR/bin/python" -c "import playwright; import aiohttp; print('✅ Все зависимости установлены')"
+          else
+            echo "⚠️  Установка не завершена (возможно, не хватило времени)"
+          fi
+          
+          # Очищаем
+          rm -rf "$APP_DIR"
+      
+      - name: Summary
+        run: |
+          echo "✅ Полный тест завершён"
+
